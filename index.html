@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator HSC - Unduh Otomatis JPG</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+    body {
+        background: #eef2f7;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        padding: 20px;
+        margin: 0;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .header h1 {
+        font-size: 26px;
+        color: #2c3e50;
+    }
+
+    .form-section {
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+        font-size: 15px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 18px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+    }
+
+    button {
+        width: 100%;
+        background: #4B0082;
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    button:hover {
+        background: #3a0069;
+    }
+
+    #output-container {
+        position: relative;
+        display: none;
+        width: 100%;
+        max-width: 900px;
+        margin: 35px auto;
+    }
+
+    #output-image {
+        width: 100%;
+        border-radius: 10px;
+        display: block;
+    }
+
+    #result-overlay {
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 38%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .result-box {
+        background-color: rgba(255, 255, 255, 0.85);
+        border: 2px solid #000080;
+        border-radius: 10px;
+        padding: 18px;
+        width: 100%;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+
+    .result-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #000080;
+        text-align: center;
+        margin-bottom: 12px;
+    }
+
+    .result-name {
+        font-size: 18px;
+        font-weight: bold;
+        color: #2c3e50;
+        text-decoration: underline;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .result-item {
+        font-size: 15px;
+        color: #333;
+        margin-bottom: 6px;
+    }
+
+    .result-average {
+        font-size: 18px;
+        font-weight: bold;
+        color: #c0392b;
+        background: #fff;
+        text-align: center;
+        border-radius: 8px;
+        padding: 10px;
+        margin-top: 10px;
+        border: 1px solid #ddd;
+    }
+
+    #downloadBtn {
+        background: linear-gradient(to right, #27ae60, #2ecc71);
+        margin-top: 15px;
+    }
+
+    #downloadBtn:hover {
+        background: linear-gradient(to right, #219653, #27ae60);
+    }
+
+    @media (max-width: 768px) {
+        #result-overlay { width: 45%; padding: 10px; }
+        .result-box { padding: 10px; }
+        .result-title { font-size: 14px; }
+        .result-name { font-size: 15px; }
+        .result-item { font-size: 13px; }
+        .result-average { font-size: 15px; }
+    }
+
+    @media (max-width: 480px) {
+        #result-overlay { width: 50%; }
+        .result-title { font-size: 13px; }
+        .result-name { font-size: 14px; }
+        .result-item { font-size: 12px; }
+        .result-average { font-size: 14px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Kalkulator Rata-Rata HSC</h1>
+        <p>Hitung rata-rata HSC Operator CC grup A</p>
+    </div>
+
+    <div class="form-section">
+        <form id="hscForm">
+            <label for="nama">Nama Operator:</label>
+            <input type="text" id="nama" placeholder="Masukkan nama operator" required>
+
+            <label for="juli">HSC Juli (mm.ss):</label>
+            <input type="text" id="juli" placeholder="Contoh: 5.30" required>
+
+            <label for="agustus">HSC Agustus (mm.ss):</label>
+            <input type="text" id="agustus" placeholder="Contoh: 4.45" required>
+
+            <label for="september">HSC September (mm.ss):</label>
+            <input type="text" id="september" placeholder="Contoh: 6.15" required>
+
+            <button type="submit">Hitung Rata-rata</button>
+        </form>
+
+        <button id="downloadBtn" style="display:none;">Unduh hasil sebagai JPG</button>
+    </div>
+
+    <div id="output-container">
+        <img id="output-image" src="1760464526395.jpg" alt="Background Tabel">
+        <div id="result-overlay">
+            <div class="result-box">
+                <div class="result-title">HASIL HSC</div>
+                <div class="result-name" id="output-nama"></div>
+                <div class="result-item" id="output-juli"></div>
+                <div class="result-item" id="output-agustus"></div>
+                <div class="result-item" id="output-september"></div>
+                <div class="result-average" id="output-average"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('hscForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const nama = document.getElementById('nama').value.trim();
+    const juli = document.getElementById('juli').value.trim();
+    const agustus = document.getElementById('agustus').value.trim();
+    const september = document.getElementById('september').value.trim();
+
+    if (!isValidTime(juli) || !isValidTime(agustus) || !isValidTime(september)) {
+        alert('Format salah! Gunakan format mm.ss, contoh: 5.45 (5 menit 45 detik)');
+        return;
+    }
+
+    const rata = hitungRataRata(juli, agustus, september);
+
+    document.getElementById('output-nama').textContent = nama.toUpperCase();
+    document.getElementById('output-juli').textContent = `HSC Juli: ${juli}`;
+    document.getElementById('output-agustus').textContent = `HSC Agustus: ${agustus}`;
+    document.getElementById('output-september').textContent = `HSC September: ${september}`;
+    document.getElementById('output-average').textContent = `Rata-rata HSC: ${rata}`;
+
+    document.getElementById('output-container').style.display = 'block';
+    document.getElementById('downloadBtn').style.display = 'block';
+    document.getElementById('output-container').scrollIntoView({ behavior: 'smooth' });
+});
+
+document.getElementById('downloadBtn').addEventListener('click', async function() {
+    const outputContainer = document.getElementById('output-container');
+    const scale = window.innerWidth < 768 ? 2 : 3;
+
+    try {
+        const canvas = await html2canvas(outputContainer, { scale: scale, useCORS: true });
+        const image = canvas.toDataURL('image/jpeg', 0.95);
+
+        const link = document.createElement('a');
+        link.href = image;
+        link.download = 'hasil_hsc.jpg';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+    } catch (err) {
+        alert('Gagal membuat gambar. Pastikan gambar latar bisa dimuat dan coba lagi.');
+        console.error(err);
+    }
+});
+
+function isValidTime(str) {
+    const regex = /^\d+\.\d{2}$/;
+    if (!regex.test(str)) return false;
+    const [m, s] = str.split('.').map(Number);
+    return s < 60;
+}
+
+function hitungRataRata(a, b, c) {
+    const toSec = t => {
+        const [m, s] = t.split('.').map(Number);
+        return m * 60 + s;
+    };
+    const avg = (toSec(a) + toSec(b) + toSec(c)) / 3;
+    const m = Math.floor(avg / 60);
+    let s = Math.round(avg % 60);
+    if (s === 60) { m++; s = 0; }
+    return `${m}.${s.toString().padStart(2, '0')}`;
+}
+</script>
+
+</body>
+</html>
