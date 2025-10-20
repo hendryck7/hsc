@@ -724,12 +724,22 @@
             doc.setFontSize(18);
             doc.text(average, 20, 125);
             
-            // Tombol Lihat Lampiran (dalam bentuk teks yang bisa diklik)
+            // ========== TOMBOL LIHAT LAMPIRAN YANG LEBIH BAGUS ==========
+            // Buat tombol dengan background dan border
+            doc.setFillColor(76, 201, 240); // Warna background biru
+            doc.roundedRect(20, 145, 50, 12, 3, 3, 'F'); // Kotak dengan sudut melengkung
+            
+            // Teks tombol
             doc.setFontSize(10);
-            doc.setTextColor(76, 201, 240);
-            doc.textWithLink('📎 Lihat Lampiran HSC.pdf', 20, 150, {
-                url: 'HSC.pdf'
-            });
+            doc.setTextColor(255, 255, 255); // Warna teks putih
+            doc.text('Lihat Lampiran', 45, 152, { align: 'center' });
+            
+            // Tambahkan link ke tombol
+            doc.link(20, 145, 50, 12, { url: 'HSC.pdf' });
+            
+            // Teks penjelasan di samping tombol
+            doc.setTextColor(0, 0, 0);
+            doc.text('Klik tombol untuk melihat file HSC.pdf', 75, 152);
             
             // Footer - diganti sesuai permintaan
             doc.setFontSize(10);
