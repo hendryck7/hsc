@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rata-rata HSC Operator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #ddd;
+            border-top: none;
+            z-index: 99;
+            width: calc(100% - 30px);
+            max-height: 200px;
+            overflow-y: auto;
+            background-color: white;
+        }
+        
+        .autocomplete-items div {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .autocomplete-items div:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .hsc-display {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        
+        .hsc-display span {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .output-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .output-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        .operator-name {
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .hsc-detail {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .average-result {
+            margin-top: 30px;
+            font-size: 22px;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .average-value {
+            font-size: 28px;
+            color: #e74c3c;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-top: 10px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .attachment-btn {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .attachment-btn:hover {
+            background-color: #219653;
+        }
+        
+        .download-btn {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        .download-btn:hover {
+            background-color: #8e44ad;
+        }
+        
+        .back-btn {
+            background-color: #95a5a6;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .back-btn:hover {
+            background-color: #7f8c8d;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .output-title {
+                font-size: 24px;
+            }
+            
+            .operator-name {
+                font-size: 20px;
+            }
+            
+            .average-result {
+                font-size: 18px;
+            }
+            
+            .average-value {
+                font-size: 22px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="input-form">
+            <h1>Pencarian Rata-rata HSC Operator</h1>
+            
+            <div class="form-group">
+                <label for="operator-search">Cari Nama Operator:</label>
+                <input type="text" id="operator-search" placeholder="Ketik nama operator...">
+                <div id="autocomplete-list" class="autocomplete-items"></div>
+            </div>
+            
+            <div id="hsc-results">
+                <div class="hsc-display">
+                    HSC Juli: <span id="hsc-juli">-</span>
+                </div>
+                <div class="hsc-display">
+                    HSC Agustus: <span id="hsc-agustus">-</span>
+                </div>
+                <div class="hsc-display">
+                    HSC September: <span id="hsc-september">-</span>
+                </div>
+            </div>
+            
+            <button id="calculate-btn" class="btn">Hitung Rata-rata</button>
+        </div>
+        
+        <div id="output-form" class="output-container">
+            <div class="output-title">DATA RATA-RATA HSC TW 3</div>
+            <div class="operator-name" id="output-operator-name">-</div>
+            
+            <div class="hsc-detail">HSC Juli: <span id="output-hsc-juli">-</span></div>
+            <div class="hsc-detail">HSC Agustus: <span id="output-hsc-agustus">-</span></div>
+            <div class="hsc-detail">HSC September: <span id="output-hsc-september">-</span></div>
+            
+            <div class="average-result">Hasil Rata-rata HSC:</div>
+            <div class="average-value" id="output-average">-</div>
+            
+            <div class="action-buttons">
+                <button class="action-btn attachment-btn">Lihat Lampiran</button>
+                <button class="action-btn download-btn">Unduh</button>
+            </div>
+            
+            <button class="back-btn" id="back-btn">Kembali</button>
+        </div>
+    </div>
+
+    <script>
+        // Data HSC dari file Excel
+        const hscData = [
+            // Juli 2025
+            { name: "YOYOK HARIYONO", juli: "00:07:39.043000", agustus: "00:04:57.994000", september: "00:01:44.026000" },
+            { name: "ITAN RESMANA", juli: "00:04:02.957000", agustus: "00:04:03.994000", september: "00:04:12.029000" },
+            { name: "DENNY SETIAWAN", juli: "00:06:59.040000", agustus: "00:04:42.010000", september: "00:02:00.960000" },
+            { name: "YUDI WINARNO", juli: "00:04:54.970000", agustus: "00:06:44.957000", september: "00:02:05.021000" },
+            { name: "HENDRIK WIDYANTO", juli: "00:06:05.990000", agustus: "00:02:19.968000", september: "00:02:36.038000" },
+            { name: "IWAN PARYONO", juli: "00:05:08.016000", agustus: "00:07:05.002000", september: "00:03:36" },
+            { name: "BAGUS HERMAWAN", juli: "00:04:07.018000", agustus: "00:06:05.990000", september: "00:03:22.003000" },
+            { name: "AGUS BASUKI", juli: "00:06:12.989000", agustus: "00:04:59.030000", september: "00:05:27.974000" },
+            { name: "ANANG CAHYONO", juli: "00:05:22.963000", agustus: "00:07:03.965000", september: "00:04:42.960000" },
+            { name: "ALWIDIYANTO", juli: "00:03:51.034000", agustus: "00:03:16.992000", september: "00:02:05.971000" },
+            { name: "ANTONIUS NATALI PUTRA", juli: "00:03:37.037000", agustus: "00:03:06.970000", september: "00:03:39.974000" },
+            { name: "PRIMAN BUDI", juli: "00:04:14.016000", agustus: "00:05:01.018000", september: "00:04:12.029000" },
+            { name: "AJI SRIHERTANTO", juli: "00:03:27.014000", agustus: "00:04:52.982000", september: "00:01:25.018000" },
+            { name: "SOFYAN EFENDI", juli: "00:06:40.032000", agustus: "00:02:54.960000", september: "00:05:51.994000" },
+            { name: "ABDUL ROZAK", juli: "00:06:49.018000", agustus: "00:04:40.022000", september: "00:03:27.014000" },
+            { name: "GUNAWAN", juli: "00:04:16.003000", agustus: "00:04:12.029000", september: "00:04:02.006000" },
+            { name: "WASITO", juli: "00:05:39.984000", agustus: "00:04:26.976000", september: "00:03:55.958000" }
+        ];
+
+        // Elemen DOM
+        const operatorSearch = document.getElementById('operator-search');
+        const autocompleteList = document.getElementById('autocomplete-list');
+        const hscJuli = document.getElementById('hsc-juli');
+        const hscAgustus = document.getElementById('hsc-agustus');
+        const hscSeptember = document.getElementById('hsc-september');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const inputForm = document.getElementById('input-form');
+        const outputForm = document.getElementById('output-form');
+        const outputOperatorName = document.getElementById('output-operator-name');
+        const outputHscJuli = document.getElementById('output-hsc-juli');
+        const outputHscAgustus = document.getElementById('output-hsc-agustus');
+        const outputHscSeptember = document.getElementById('output-hsc-september');
+        const outputAverage = document.getElementById('output-average');
+        const backBtn = document.getElementById('back-btn');
+
+        // Variabel untuk menyimpan operator yang dipilih
+        let selectedOperator = null;
+
+        // Fungsi untuk menampilkan autocomplete
+        operatorSearch.addEventListener('input', function() {
+            const input = this.value.toLowerCase();
+            autocompleteList.innerHTML = '';
+            
+            if (input.length < 2) return;
+            
+            const matches = hscData.filter(operator => 
+                operator.name.toLowerCase().includes(input)
+            );
+            
+            matches.forEach(operator => {
+                const item = document.createElement('div');
+                item.textContent = operator.name;
+                item.addEventListener('click', function() {
+                    operatorSearch.value = operator.name;
+                    selectedOperator = operator;
+                    displayHSCData(operator);
+                    autocompleteList.innerHTML = '';
+                });
+                autocompleteList.appendChild(item);
+            });
+        });
+
+        // Fungsi untuk menampilkan data HSC
+        function displayHSCData(operator) {
+            hscJuli.textContent = formatTime(operator.juli);
+            hscAgustus.textContent = formatTime(operator.agustus);
+            hscSeptember.textContent = formatTime(operator.september);
+        }
+
+        // Fungsi untuk memformat waktu
+        function formatTime(timeString) {
+            // Format dari "00:07:39.043000" menjadi "07:39"
+            const parts = timeString.split(':');
+            if (parts.length >= 2) {
+                return `${parts[1]}:${parts[2].substring(0, 2)}`;
+            }
+            return timeString;
+        }
+
+        // Fungsi untuk menghitung rata-rata
+        function calculateAverage(juli, agustus, september) {
+            // Konversi waktu ke detik
+            const juliSeconds = timeToSeconds(juli);
+            const agustusSeconds = timeToSeconds(agustus);
+            const septemberSeconds = timeToSeconds(september);
+            
+            // Hitung rata-rata
+            const averageSeconds = (juliSeconds + agustusSeconds + septemberSeconds) / 3;
+            
+            // Konversi kembali ke format waktu
+            return secondsToTime(averageSeconds);
+        }
+
+        // Fungsi untuk mengonversi waktu ke detik
+        function timeToSeconds(timeString) {
+            const parts = timeString.split(':');
+            if (parts.length === 3) {
+                const hours = parseInt(parts[0]);
+                const minutes = parseInt(parts[1]);
+                const seconds = parseFloat(parts[2]);
+                return hours * 3600 + minutes * 60 + seconds;
+            }
+            return 0;
+        }
+
+        // Fungsi untuk mengonversi detik ke format waktu
+        function secondsToTime(totalSeconds) {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = Math.floor(totalSeconds % 60);
+            
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Event listener untuk tombol hitung rata-rata
+        calculateBtn.addEventListener('click', function() {
+            if (!selectedOperator) {
+                alert('Silakan pilih operator terlebih dahulu!');
+                return;
+            }
+            
+            // Hitung rata-rata
+            const average = calculateAverage(
+                selectedOperator.juli, 
+                selectedOperator.agustus, 
+                selectedOperator.september
+            );
+            
+            // Tampilkan data di halaman output
+            outputOperatorName.textContent = selectedOperator.name;
+            outputHscJuli.textContent = formatTime(selectedOperator.juli);
+            outputHscAgustus.textContent = formatTime(selectedOperator.agustus);
+            outputHscSeptember.textContent = formatTime(selectedOperator.september);
+            outputAverage.textContent = formatTime(average);
+            
+            // Tampilkan halaman output
+            inputForm.style.display = 'none';
+            outputForm.style.display = 'block';
+        });
+
+        // Event listener untuk tombol kembali
+        backBtn.addEventListener('click', function() {
+            outputForm.style.display = 'none';
+            inputForm.style.display = 'block';
+        });
+
+        // Event listener untuk tombol lihat lampiran
+        document.querySelector('.attachment-btn').addEventListener('click', function() {
+            // Ganti URL dengan path ke file HSC.pdf yang Anda upload
+            window.open('HSC.pdf', '_blank');
+        });
+
+        // Event listener untuk tombol unduh
+        document.querySelector('.download-btn').addEventListener('click', function() {
+            // Ganti URL dengan path ke file JPEG yang akan diunduh
+            const link = document.createElement('a');
+            link.href = 'output.jpg'; // Ganti dengan path file JPEG yang sesuai
+            link.download = 'rata_rata_hsc.jpg';
+            link.click();
+        });
+    </script>
+</body>
+</html>
