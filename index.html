@@ -4,7 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rata-rata HSC Operator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- TAMBAHKAN INI: Library untuk buat PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -13,104 +30,210 @@
         }
         
         body {
-            background-color: #f5f7fa;
-            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
             line-height: 1.6;
+            min-height: 100vh;
             padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         
         .container {
-            max-width: 800px;
+            width: 100%;
+            max-width: 900px;
             margin: 0 auto;
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        .card-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .card-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .card-body {
             padding: 30px;
         }
         
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            margin-bottom: 30px;
-            font-size: 24px;
-        }
-        
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            position: relative;
         }
         
-        label {
+        .form-label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-weight: 600;
-            color: #2c3e50;
+            color: var(--dark);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-label i {
+            color: var(--primary);
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            z-index: 2;
         }
         
         input[type="text"] {
             width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
+            padding: 16px 20px 16px 50px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
             font-size: 16px;
-            transition: border-color 0.3s;
+            transition: var(--transition);
+            background-color: #f8f9fa;
         }
         
         input[type="text"]:focus {
-            border-color: #3498db;
+            border-color: var(--primary);
             outline: none;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
         }
         
         .autocomplete-items {
             position: absolute;
-            border: 1px solid #ddd;
+            border: 2px solid #e9ecef;
             border-top: none;
+            border-radius: 0 0 12px 12px;
             z-index: 99;
-            width: calc(100% - 30px);
+            width: 100%;
             max-height: 200px;
             overflow-y: auto;
             background-color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
         }
         
         .autocomplete-items div {
-            padding: 10px 15px;
+            padding: 12px 20px;
             cursor: pointer;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #f1f3f4;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
         }
         
         .autocomplete-items div:hover {
-            background-color: #f1f1f1;
+            background-color: #f1f3f4;
         }
         
-        .hsc-display {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
+        .autocomplete-items div i {
+            color: var(--primary);
+            font-size: 14px;
+        }
+        
+        .hsc-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
             margin-top: 10px;
-            font-size: 16px;
         }
         
-        .hsc-display span {
+        .hsc-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid #e9ecef;
+        }
+        
+        .hsc-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .hsc-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--dark);
             font-weight: 600;
-            color: #2c3e50;
+        }
+        
+        .hsc-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            background: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            min-width: 100px;
         }
         
         .btn {
             display: block;
             width: 100%;
-            padding: 12px;
-            background-color: #3498db;
+            padding: 18px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
             color: white;
             border: none;
-            border-radius: 5px;
-            font-size: 16px;
+            border-radius: 12px;
+            font-size: 18px;
             font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: var(--transition);
             margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
         }
         
         .btn:hover {
-            background-color: #2980b9;
+            background: linear-gradient(to right, var(--primary-dark), #651a98);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
         }
         
         .output-container {
@@ -119,188 +242,319 @@
             padding: 30px;
         }
         
+        .output-header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px 30px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        
         .output-title {
-            font-size: 28px;
+            font-size: 32px;
             font-weight: bold;
-            margin-bottom: 30px;
-            color: #2c3e50;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .output-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .output-body {
+            padding: 40px 30px;
         }
         
         .operator-name {
-            font-size: 24px;
+            font-size: 28px;
             font-weight: bold;
             text-decoration: underline;
-            margin-bottom: 20px;
-            color: #2c3e50;
+            margin-bottom: 30px;
+            color: var(--dark);
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 12px;
+            display: inline-block;
         }
         
-        .hsc-detail {
-            margin-bottom: 10px;
+        .hsc-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .hsc-detail-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .hsc-detail-card h3 {
             font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .hsc-detail-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .average-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 30px;
+            border-radius: 16px;
+            margin: 30px 0;
+            border: 1px solid #e9ecef;
         }
         
         .average-result {
-            margin-top: 30px;
-            font-size: 22px;
-            color: #e74c3c;
+            font-size: 24px;
+            color: var(--dark);
             font-weight: bold;
+            margin-bottom: 15px;
         }
         
         .average-value {
-            font-size: 28px;
-            color: #e74c3c;
+            font-size: 42px;
+            color: var(--accent);
             font-weight: bold;
             text-decoration: underline;
-            margin-top: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
         
         .action-buttons {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 20px;
             margin-top: 40px;
+            flex-wrap: wrap;
         }
         
         .action-btn {
-            padding: 10px 20px;
+            padding: 16px 30px;
             border: none;
-            border-radius: 5px;
+            border-radius: 12px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
         
         .attachment-btn {
-            background-color: #27ae60;
+            background: linear-gradient(to right, #4cc9f0, #4895ef);
             color: white;
         }
         
         .attachment-btn:hover {
-            background-color: #219653;
+            background: linear-gradient(to right, #3ab8dd, #3a84d4);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(76, 201, 240, 0.3);
         }
         
         .download-btn {
-            background-color: #9b59b6;
+            background: linear-gradient(to right, #f72585, #b5179e);
             color: white;
         }
         
         .download-btn:hover {
-            background-color: #8e44ad;
+            background: linear-gradient(to right, #e01c76, #9c1487);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(247, 37, 133, 0.3);
         }
         
         .back-btn {
-            background-color: #95a5a6;
+            background: linear-gradient(to right, #6c757d, #495057);
             color: white;
             margin-top: 20px;
+            width: 100%;
+            justify-content: center;
         }
         
         .back-btn:hover {
-            background-color: #7f8c8d;
+            background: linear-gradient(to right, #5a6268, #3d4348);
+            transform: translateY(-2px);
         }
         
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-            }
-            
-            h1 {
-                font-size: 20px;
-            }
-            
-            .output-title {
+        @media (max-width: 768px) {
+            .card-header h1 {
                 font-size: 24px;
             }
             
+            .output-title {
+                font-size: 26px;
+            }
+            
             .operator-name {
-                font-size: 20px;
+                font-size: 22px;
             }
             
             .average-result {
-                font-size: 18px;
+                font-size: 20px;
             }
             
             .average-value {
-                font-size: 22px;
+                font-size: 32px;
             }
             
             .action-buttons {
                 flex-direction: column;
-                gap: 10px;
             }
             
             .action-btn {
                 width: 100%;
+                justify-content: center;
             }
+            
+            .hsc-results, .hsc-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(67, 97, 238, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(67, 97, 238, 0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div id="input-form">
-            <h1>Pencarian Rata-rata HSC Operator</h1>
-            
-            <div class="form-group">
-                <label for="operator-search">Cari Nama Operator:</label>
-                <input type="text" id="operator-search" placeholder="Ketik nama operator...">
-                <div id="autocomplete-list" class="autocomplete-items"></div>
+        <div class="card">
+            <div id="input-form">
+                <div class="card-header">
+                    <h1><i class="fas fa-calculator"></i> Kalkulator Rata-rata HSC</h1>
+                    <p>Cari dan hitung rata-rata HSC operator dengan mudah</p>
+                </div>
+                
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="operator-search" class="form-label">
+                            <i class="fas fa-search"></i> Cari Nama Operator
+                        </label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="operator-search" placeholder="Ketik nama operator...">
+                        </div>
+                        <div id="autocomplete-list" class="autocomplete-items"></div>
+                    </div>
+                    
+                    <div id="hsc-results" class="hsc-results fade-in">
+                        <div class="hsc-card">
+                            <h3><i class="fas fa-calendar-alt"></i> HSC Juli</h3>
+                            <div class="hsc-value" id="hsc-juli">-</div>
+                        </div>
+                        <div class="hsc-card">
+                            <h3><i class="fas fa-calendar-alt"></i> HSC Agustus</h3>
+                            <div class="hsc-value" id="hsc-agustus">-</div>
+                        </div>
+                        <div class="hsc-card">
+                            <h3><i class="fas fa-calendar-alt"></i> HSC September</h3>
+                            <div class="hsc-value" id="hsc-september">-</div>
+                        </div>
+                    </div>
+                    
+                    <button id="calculate-btn" class="btn pulse">
+                        <i class="fas fa-calculator"></i> Hitung Rata-rata
+                    </button>
+                </div>
             </div>
             
-            <div id="hsc-results">
-                <div class="hsc-display">
-                    HSC Juli: <span id="hsc-juli">-</span>
+            <div id="output-form" class="output-container">
+                <div class="output-header">
+                    <div class="output-title">DATA RATA-RATA HSC TW 3</div>
+                    <div class="output-subtitle">Triwulan 3 - Juli hingga September 2025</div>
                 </div>
-                <div class="hsc-display">
-                    HSC Agustus: <span id="hsc-agustus">-</span>
-                </div>
-                <div class="hsc-display">
-                    HSC September: <span id="hsc-september">-</span>
+                
+                <div class="output-body">
+                    <div class="operator-name" id="output-operator-name">-</div>
+                    
+                    <div class="hsc-details">
+                        <div class="hsc-detail-card">
+                            <h3><i class="fas fa-calendar-alt"></i> HSC Juli</h3>
+                            <div class="hsc-detail-value" id="output-hsc-juli">-</div>
+                        </div>
+                        <div class="hsc-detail-card">
+                            <h3><i class="fas fa-calendar-alt"></i> HSC Agustus</h3>
+                            <div class="hsc-detail-value" id="output-hsc-agustus">-</div>
+                        </div>
+                        <div class="hsc-detail-card">
+                            <h3><i class="fas fa-calendar-alt"></i> HSC September</h3>
+                            <div class="hsc-detail-value" id="output-hsc-september">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="average-section">
+                        <div class="average-result">Hasil Rata-rata HSC:</div>
+                        <div class="average-value" id="output-average">-</div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn attachment-btn">
+                            <i class="fas fa-paperclip"></i> Lihat Lampiran
+                        </button>
+                        <button class="action-btn download-btn">
+                            <i class="fas fa-download"></i> Unduh PDF
+                        </button>
+                    </div>
+                    
+                    <button class="back-btn" id="back-btn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
                 </div>
             </div>
-            
-            <button id="calculate-btn" class="btn">Hitung Rata-rata</button>
-        </div>
-        
-        <div id="output-form" class="output-container">
-            <div class="output-title">DATA RATA-RATA HSC TW 3</div>
-            <div class="operator-name" id="output-operator-name">-</div>
-            
-            <div class="hsc-detail">HSC Juli: <span id="output-hsc-juli">-</span></div>
-            <div class="hsc-detail">HSC Agustus: <span id="output-hsc-agustus">-</span></div>
-            <div class="hsc-detail">HSC September: <span id="output-hsc-september">-</span></div>
-            
-            <div class="average-result">Hasil Rata-rata HSC:</div>
-            <div class="average-value" id="output-average">-</div>
-            
-            <div class="action-buttons">
-                <button class="action-btn attachment-btn">Lihat Lampiran</button>
-                <button class="action-btn download-btn">Unduh</button>
-            </div>
-            
-            <button class="back-btn" id="back-btn">Kembali</button>
         </div>
     </div>
 
     <script>
-        // Data HSC dari file Excel
+        // Data HSC dari file Excel - Dikonversi ke format menit:detik (mm:ss)
         const hscData = [
             // Juli 2025
-            { name: "YOYOK HARIYONO", juli: "00:07:39.043000", agustus: "00:04:57.994000", september: "00:01:44.026000" },
-            { name: "ITAN RESMANA", juli: "00:04:02.957000", agustus: "00:04:03.994000", september: "00:04:12.029000" },
-            { name: "DENNY SETIAWAN", juli: "00:06:59.040000", agustus: "00:04:42.010000", september: "00:02:00.960000" },
-            { name: "YUDI WINARNO", juli: "00:04:54.970000", agustus: "00:06:44.957000", september: "00:02:05.021000" },
-            { name: "HENDRIK WIDYANTO", juli: "00:06:05.990000", agustus: "00:02:19.968000", september: "00:02:36.038000" },
-            { name: "IWAN PARYONO", juli: "00:05:08.016000", agustus: "00:07:05.002000", september: "00:03:36" },
-            { name: "BAGUS HERMAWAN", juli: "00:04:07.018000", agustus: "00:06:05.990000", september: "00:03:22.003000" },
-            { name: "AGUS BASUKI", juli: "00:06:12.989000", agustus: "00:04:59.030000", september: "00:05:27.974000" },
-            { name: "ANANG CAHYONO", juli: "00:05:22.963000", agustus: "00:07:03.965000", september: "00:04:42.960000" },
-            { name: "ALWIDIYANTO", juli: "00:03:51.034000", agustus: "00:03:16.992000", september: "00:02:05.971000" },
-            { name: "ANTONIUS NATALI PUTRA", juli: "00:03:37.037000", agustus: "00:03:06.970000", september: "00:03:39.974000" },
-            { name: "PRIMAN BUDI", juli: "00:04:14.016000", agustus: "00:05:01.018000", september: "00:04:12.029000" },
-            { name: "AJI SRIHERTANTO", juli: "00:03:27.014000", agustus: "00:04:52.982000", september: "00:01:25.018000" },
-            { name: "SOFYAN EFENDI", juli: "00:06:40.032000", agustus: "00:02:54.960000", september: "00:05:51.994000" },
-            { name: "ABDUL ROZAK", juli: "00:06:49.018000", agustus: "00:04:40.022000", september: "00:03:27.014000" },
-            { name: "GUNAWAN", juli: "00:04:16.003000", agustus: "00:04:12.029000", september: "00:04:02.006000" },
-            { name: "WASITO", juli: "00:05:39.984000", agustus: "00:04:26.976000", september: "00:03:55.958000" }
+            { name: "YOYOK HARIYONO", juli: "07:39", agustus: "04:58", september: "01:44" },
+            { name: "ITAN RESMANA", juli: "04:03", agustus: "04:04", september: "04:12" },
+            { name: "DENNY SETIAWAN", juli: "06:59", agustus: "04:42", september: "02:01" },
+            { name: "YUDI WINARNO", juli: "04:55", agustus: "06:45", september: "02:05" },
+            { name: "HENDRIK WIDYANTO", juli: "06:06", agustus: "02:20", september: "02:36" },
+            { name: "IWAN PARYONO", juli: "05:08", agustus: "07:05", september: "03:36" },
+            { name: "BAGUS HERMAWAN", juli: "04:07", agustus: "06:06", september: "03:22" },
+            { name: "AGUS BASUKI", juli: "06:13", agustus: "04:59", september: "05:28" },
+            { name: "ANANG CAHYONO", juli: "05:23", agustus: "07:04", september: "04:43" },
+            { name: "ALWIDIYANTO", juli: "03:51", agustus: "03:17", september: "02:06" },
+            { name: "ANTONIUS NATALI PUTRA", juli: "03:37", agustus: "03:07", september: "03:40" },
+            { name: "PRIMAN BUDI", juli: "04:14", agustus: "05:01", september: "04:12" },
+            { name: "AJI SRIHERTANTO", juli: "03:27", agustus: "04:53", september: "01:25" },
+            { name: "SOFYAN EFENDI", juli: "06:40", agustus: "02:55", september: "05:52" },
+            { name: "ABDUL ROZAK", juli: "06:49", agustus: "04:40", september: "03:27" },
+            { name: "GUNAWAN", juli: "04:16", agustus: "04:12", september: "04:02" },
+            { name: "WASITO", juli: "05:40", agustus: "04:27", september: "03:56" }
         ];
 
         // Elemen DOM
@@ -335,7 +589,7 @@
             
             matches.forEach(operator => {
                 const item = document.createElement('div');
-                item.textContent = operator.name;
+                item.innerHTML = `<i class="fas fa-user-tie"></i> ${operator.name}`;
                 item.addEventListener('click', function() {
                     operatorSearch.value = operator.name;
                     selectedOperator = operator;
@@ -348,54 +602,45 @@
 
         // Fungsi untuk menampilkan data HSC
         function displayHSCData(operator) {
-            hscJuli.textContent = formatTime(operator.juli);
-            hscAgustus.textContent = formatTime(operator.agustus);
-            hscSeptember.textContent = formatTime(operator.september);
+            hscJuli.textContent = operator.juli;
+            hscAgustus.textContent = operator.agustus;
+            hscSeptember.textContent = operator.september;
+            
+            // Tambahkan animasi
+            document.getElementById('hsc-results').classList.add('fade-in');
         }
 
-        // Fungsi untuk memformat waktu
-        function formatTime(timeString) {
-            // Format dari "00:07:39.043000" menjadi "07:39"
+        // Fungsi untuk mengonversi waktu (mm:ss) ke detik
+        function timeToSeconds(timeString) {
             const parts = timeString.split(':');
-            if (parts.length >= 2) {
-                return `${parts[1]}:${parts[2].substring(0, 2)}`;
+            if (parts.length === 2) {
+                const minutes = parseInt(parts[0]);
+                const seconds = parseInt(parts[1]);
+                return minutes * 60 + seconds;
             }
-            return timeString;
+            return 0;
         }
 
-        // Fungsi untuk menghitung rata-rata
+        // Fungsi untuk mengonversi detik ke format waktu (mm:ss)
+        function secondsToTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = Math.floor(totalSeconds % 60);
+            
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Fungsi untuk menghitung rata-rata waktu
         function calculateAverage(juli, agustus, september) {
             // Konversi waktu ke detik
             const juliSeconds = timeToSeconds(juli);
             const agustusSeconds = timeToSeconds(agustus);
             const septemberSeconds = timeToSeconds(september);
             
-            // Hitung rata-rata
+            // Hitung rata-rata dalam detik
             const averageSeconds = (juliSeconds + agustusSeconds + septemberSeconds) / 3;
             
-            // Konversi kembali ke format waktu
+            // Konversi kembali ke format waktu (mm:ss)
             return secondsToTime(averageSeconds);
-        }
-
-        // Fungsi untuk mengonversi waktu ke detik
-        function timeToSeconds(timeString) {
-            const parts = timeString.split(':');
-            if (parts.length === 3) {
-                const hours = parseInt(parts[0]);
-                const minutes = parseInt(parts[1]);
-                const seconds = parseFloat(parts[2]);
-                return hours * 3600 + minutes * 60 + seconds;
-            }
-            return 0;
-        }
-
-        // Fungsi untuk mengonversi detik ke format waktu
-        function secondsToTime(totalSeconds) {
-            const hours = Math.floor(totalSeconds / 3600);
-            const minutes = Math.floor((totalSeconds % 3600) / 60);
-            const seconds = Math.floor(totalSeconds % 60);
-            
-            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         }
 
         // Event listener untuk tombol hitung rata-rata
@@ -414,10 +659,10 @@
             
             // Tampilkan data di halaman output
             outputOperatorName.textContent = selectedOperator.name;
-            outputHscJuli.textContent = formatTime(selectedOperator.juli);
-            outputHscAgustus.textContent = formatTime(selectedOperator.agustus);
-            outputHscSeptember.textContent = formatTime(selectedOperator.september);
-            outputAverage.textContent = formatTime(average);
+            outputHscJuli.textContent = selectedOperator.juli;
+            outputHscAgustus.textContent = selectedOperator.agustus;
+            outputHscSeptember.textContent = selectedOperator.september;
+            outputAverage.textContent = average;
             
             // Tampilkan halaman output
             inputForm.style.display = 'none';
@@ -436,13 +681,70 @@
             window.open('HSC.pdf', '_blank');
         });
 
-        // Event listener untuk tombol unduh
+        // Event listener untuk tombol unduh PDF
         document.querySelector('.download-btn').addEventListener('click', function() {
-            // Ganti URL dengan path ke file JPEG yang akan diunduh
-            const link = document.createElement('a');
-            link.href = 'output.jpg'; // Ganti dengan path file JPEG yang sesuai
-            link.download = 'rata_rata_hsc.jpg';
-            link.click();
+            // Pastikan operator sudah dipilih
+            if (!selectedOperator) {
+                alert('Silakan pilih operator terlebih dahulu!');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Judul
+            doc.setFontSize(20);
+            doc.setTextColor(67, 97, 238);
+            doc.text('DATA RATA-RATA HSC TW 3', 105, 20, { align: 'center' });
+            
+            // Nama Operator
+            doc.setFontSize(16);
+            doc.setTextColor(33, 37, 41);
+            doc.text(`Nama Operator: ${selectedOperator.name}`, 20, 40);
+            
+            // Data HSC
+            doc.setFontSize(12);
+            doc.text(`HSC Juli: ${selectedOperator.juli}`, 20, 60);
+            doc.text(`HSC Agustus: ${selectedOperator.agustus}`, 20, 70);
+            doc.text(`HSC September: ${selectedOperator.september}`, 20, 80);
+            
+            // Garis pemisah
+            doc.line(20, 90, 190, 90);
+            
+            // Rata-rata
+            const average = calculateAverage(
+                selectedOperator.juli, 
+                selectedOperator.agustus, 
+                selectedOperator.september
+            );
+            
+            doc.setFontSize(14);
+            doc.setTextColor(231, 76, 60);
+            doc.text('Hasil Rata-rata HSC:', 20, 110);
+            doc.setFontSize(18);
+            doc.text(average, 20, 125);
+            
+            // Tombol Lihat Lampiran (dalam bentuk teks yang bisa diklik)
+            doc.setFontSize(10);
+            doc.setTextColor(76, 201, 240);
+            doc.textWithLink('📎 Lihat Lampiran HSC.pdf', 20, 150, {
+                url: 'HSC.pdf'
+            });
+            
+            // Footer - diganti sesuai permintaan
+            doc.setFontSize(10);
+            doc.setTextColor(128, 128, 128);
+            doc.text('Dibuat oleh Operator CC Grup A TPS [HW-7]', 105, 280, { align: 'center' });
+            
+            // Simpan PDF
+            doc.save(`rata_rata_hsc_${selectedOperator.name.replace(/\s+/g, '_')}.pdf`);
+        });
+
+        // Sembunyikan autocomplete ketika klik di luar
+        document.addEventListener('click', function(e) {
+            if (e.target !== operatorSearch) {
+                autocompleteList.innerHTML = '';
+            }
         });
     </script>
 </body>
