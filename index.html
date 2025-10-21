@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rata-rata HSC Operator</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- TAMBAHKAN INI: Library untuk buat PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
@@ -576,6 +575,20 @@
         // Variabel untuk menyimpan operator yang dipilih
         let selectedOperator = null;
 
+        // Dapatkan URL HSC.pdf yang benar
+        const getHscPdfUrl = () => {
+            const currentUrl = window.location.href;
+            // Jika sudah di GitHub Pages, gunakan path relatif
+            if (currentUrl.includes('github.io')) {
+                const basePath = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
+                return `${basePath}/HSC.pdf`;
+            }
+            // Untuk local development
+            return 'HSC.pdf';
+        };
+
+        const hscPdfUrl = getHscPdfUrl();
+
         // Fungsi untuk menampilkan autocomplete
         operatorSearch.addEventListener('input', function() {
             const input = this.value.toLowerCase();
@@ -677,8 +690,7 @@
 
         // Event listener untuk tombol lihat lampiran
         document.querySelector('.attachment-btn').addEventListener('click', function() {
-            // Ganti URL dengan path ke file HSC.pdf yang Anda upload
-            window.open('HSC.pdf', '_blank');
+            window.open(hscPdfUrl, '_blank');
         });
 
         // Event listener untuk tombol unduh PDF
@@ -724,27 +736,24 @@
             doc.setFontSize(18);
             doc.text(average, 20, 125);
             
-            // ========== TOMBOL LIHAT LAMPIRAN YANG LEBIH BAGUS ==========
-            // Buat tombol dengan background dan border
-            doc.setFillColor(76, 201, 240); // Warna background biru
-            doc.roundedRect(20, 145, 50, 12, 3, 3, 'F'); // Kotak dengan sudut melengkung
+            // Tombol Lihat Lampiran di PDF
+            doc.setFillColor(76, 201, 240);
+            doc.roundedRect(20, 145, 50, 12, 3, 3, 'F');
             
-            // Teks tombol
             doc.setFontSize(10);
-            doc.setTextColor(255, 255, 255); // Warna teks putih
+            doc.setTextColor(255, 255, 255);
             doc.text('Lihat Lampiran', 45, 152, { align: 'center' });
             
-            // Tambahkan link ke tombol
-            doc.link(20, 145, 50, 12, { url: 'HSC.pdf' });
+            // Link tombol dengan URL yang sama
+            doc.link(20, 145, 50, 12, { url: hscPdfUrl });
             
-            // Teks penjelasan di samping tombol
             doc.setTextColor(0, 0, 0);
             doc.text('Klik tombol untuk melihat file HSC.pdf', 75, 152);
             
-            // Footer - diganti sesuai permintaan
+            // Footer
             doc.setFontSize(10);
             doc.setTextColor(128, 128, 128);
-            doc.text('Dibuat oleh Operator CC Grup A TPS [HW-7]', 105, 280, { align: 'center' });
+            doc.text('Powered by Operator CC Grup A [HW-7]', 105, 280, { align: 'center' });
             
             // Simpan PDF
             doc.save(`rata_rata_hsc_${selectedOperator.name.replace(/\s+/g, '_')}.pdf`);
